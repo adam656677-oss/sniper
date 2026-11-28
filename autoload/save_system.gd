@@ -71,7 +71,9 @@ func capture(mission: Node) -> Dictionary:
 		"dead_enemies": dead_enemies,
 		"dead_targets": dead_targets,
 		"plates": plates,
-		"coordinator": {"level": level.coordinator.level, "bodies": bodies_to_save(level.coordinator.bodies)}
+		"coordinator": {"level": level.coordinator.level, "bodies": bodies_to_save(level.coordinator.bodies)},
+		# Level-specific state (Lowwater Bridge's convoy and witness); {} for most levels.
+		"level_state": level.capture_state() if level.has_method("capture_state") else {}
 	}
 
 static func bodies_to_save(bodies: Dictionary) -> Dictionary:
@@ -197,6 +199,9 @@ func apply(mission: Node, data: Dictionary) -> void:
 	if saved_bodies is Dictionary:
 		for body_name in saved_bodies:
 			level.coordinator.bodies[String(body_name)] = unvec(saved_bodies[body_name])
+	var level_state = data.get("level_state", {})
+	if level.has_method("restore_state") and level_state is Dictionary:
+		level.restore_state(level_state)
 	level.restore_triggers()
 	mission.update_hud()
 	loaded.emit(String(data.get("slot", "")))

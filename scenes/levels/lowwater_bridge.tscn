@@ -1,0 +1,77 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/lowwater_bridge.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/vehicles/convoy.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/vehicles/convoy_vehicle.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/missions/witness.gd" id="5"]
+
+[sub_resource type="Curve3D" id="convoy_route"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 560, 0, -150, 26.4, 0, -14.2, -26.4, 0, 14.2, 420, 0, -40, 30, 0, 0, -30, 0, 0, 300, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0, 0, -22, 0, 0, 0, 0, 0, 0, 0, 0, -130, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[node name="LowwaterBridge" type="Node3D"]
+script = ExtResource("1")
+spawn_point = Vector3(200, 11, 246)
+clear_color = Color(0.2, 0.22, 0.27, 1)
+wind = Vector3(-1.6, 0, 0.8)
+time_of_day = 2
+weather = 2
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-14, -30, 0)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Convoy" type="Path3D" parent="."]
+curve = SubResource("convoy_route")
+script = ExtResource("3")
+
+[node name="LeadFollow" type="PathFollow3D" parent="Convoy"]
+
+[node name="EscortCar" type="StaticBody3D" parent="Convoy/LeadFollow"]
+script = ExtResource("4")
+kind = 0
+
+[node name="TruckFollow" type="PathFollow3D" parent="Convoy"]
+
+[node name="ServerTruck" type="StaticBody3D" parent="Convoy/TruckFollow"]
+script = ExtResource("4")
+kind = 1
+
+[node name="TransportFollow" type="PathFollow3D" parent="Convoy"]
+
+[node name="Transport" type="StaticBody3D" parent="Convoy/TransportFollow"]
+script = ExtResource("4")
+kind = 2
+
+[node name="Witness" type="CharacterBody3D" parent="."]
+script = ExtResource("5")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="LeadEscort1" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(540, 1, -160)
+
+[node name="LeadEscort2" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(542, 1, -160)
+
+[node name="TruckGuard1" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(544, 1, -160)
+
+[node name="TruckGuard2" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(546, 1, -160)
+
+[node name="TransportGuard" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(548, 1, -160)
+
+[node name="CheckpointGuard1" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(-58, 1, -6)
+patrol_points = PackedVector3Array(-58, 1, -6, -58, 1, 6, -76, 1, 6)
+
+[node name="CheckpointGuard2" parent="Enemies" instance=ExtResource("2")]
+position = Vector3(-80, 1, -16)
+patrol_points = PackedVector3Array(-80, 1, -16, -64, 1, -16)
