@@ -260,9 +260,9 @@ func run_tests() -> void:
 
 	# Extraction needs Elias and the witness on the landing.
 	game.player.global_position = level.exfil_zone.global_position
-	level.witness.global_position = level.rescue_point()
+	level.witness.global_position = level.exfil_zone.global_position + Vector3(22, 0, 0)
 	level.advance_mission(STEP)
-	check(level.mission_log.status("exfil") == MissionLog.Status.ACTIVE, "The landing does not count without the witness")
+	check(level.mission_log.status("exfil") == MissionLog.Status.ACTIVE, "The landing does not count while the witness lags behind")
 	level.witness.global_position = level.exfil_zone.global_position + Vector3(1.5, 0, 0)
 	level.advance_mission(STEP)
 	check(level.mission_log.status("exfil") == MissionLog.Status.COMPLETE, "Bringing the witness to the boat landing completes the extraction")
