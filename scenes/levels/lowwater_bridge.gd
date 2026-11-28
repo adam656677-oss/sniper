@@ -19,7 +19,7 @@ const RIDERS := {
 }
 const GUARDIAN := "TransportGuard" # stays with the van after the halt
 const CHECKPOINT_GUARDS := ["CheckpointGuard1", "CheckpointGuard2"]
-const RIDE_HEIGHT := 2.5 # riders sit high inside their vehicle, out of reach
+const RIDE_HEIGHT := 2.5 # hidden riders are carried at roof height
 const DISMOUNT_SIDE := 2.4 # metres off a vehicle's centre line
 const RESCUE_DOOR := Vector3(0, 1.0, 3.3) # behind the transport's rear doors
 const CARGO_DOOR := Vector3(0, 1.0, 5.0) # behind the truck's cargo doors
