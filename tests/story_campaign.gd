@@ -93,6 +93,31 @@ func run_tests() -> void:
 	check(story.continue_scene_path() == "res://main.tscn", "Echo Ridge chapter maps to its existing playable scene")
 	check(not story.record_mission_completed("res://compound_mission.tscn"), "Out-of-order mission cannot advance the story")
 	check(story.record_mission_completed("res://main.tscn") and story.active_chapter == "compound", "Echo Ridge completion advances to the compound")
+	# The Compound continues into Lowwater Bridge, the fourth chapter.
+	check(story.CHAPTERS.lowwater_bridge.scene == "res://lowwater_mission.tscn" and story.SCENE_TO_CHAPTER.get("res://lowwater_mission.tscn", "") == "lowwater_bridge", "Lowwater Bridge chapter maps to its playable scene")
+	check(story.record_mission_completed("res://compound_mission.tscn") and story.is_chapter_complete("compound") and story.is_chapter_unlocked("lowwater_bridge") and story.active_chapter == "lowwater_bridge", "Completing The Compound unlocks Lowwater Bridge")
+	check(story.can_continue() and story.continue_scene_path() == "res://lowwater_mission.tscn", "Continue Story after The Compound launches Lowwater Bridge")
+	var menu = load("res://scenes/ui/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	var requested: Array = []
+	menu.scene_changer = func(path): requested.append(path)
+	check(not menu.continue_story_button.disabled and menu.continue_story() == "res://lowwater_mission.tscn" and requested == ["res://lowwater_mission.tscn"] and story.active_chapter == "lowwater_bridge", "The menu's Continue Story routes from The Compound into Lowwater Bridge")
+	menu.queue_free()
+	await process_frame
+	dialogue.clear_queue()
+	story.on_mission_started("res://lowwater_mission.tscn")
+	check(dialogue.panel.visible and dialogue.line_label.text.contains("Lowwater Bridge") and story.seen_dialogue.has("lowwater_briefing"), "Lowwater Bridge opens with Mara's briefing")
+	dialogue.clear_queue()
+	story.on_mission_started("res://lowwater_mission.tscn")
+	check(not dialogue.panel.visible, "The Lowwater briefing plays only once")
+	story.on_objective_completed("res://lowwater_mission.tscn", "convoy")
+	check(story.seen_dialogue.has("lowwater_convoy_stopped") and dialogue.line_label.text.contains("Truck's dead"), "Stopping the convoy plays its radio beat")
+	story.on_objective_completed("res://lowwater_mission.tscn", "witness")
+	story.on_objective_completed("res://lowwater_mission.tscn", "server")
+	check(story.seen_dialogue.has("lowwater_witness_freed") and story.seen_dialogue.has("lowwater_server_recovered") and story.has_evidence("black_ledger_fragment_04"), "Freeing the witness and recovering the server play their beats and file the server as evidence")
+	dialogue.clear_queue()
+	check(story.record_mission_completed("res://lowwater_mission.tscn") and story.is_chapter_complete("lowwater_bridge") and story.active_chapter == "glass_hollow" and not story.can_continue(), "Lowwater Bridge advances to Glass Hollow, which is still in development")
 	check(story.choose_ending("release") and story.ending == "release", "Ending decision is stored")
 	check(story.save_campaign(), "Campaign state saves to disk")
 	var saved_chapter: String = story.active_chapter

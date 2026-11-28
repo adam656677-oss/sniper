@@ -319,7 +319,7 @@ func run_tests() -> void:
 	menu.scene_changer = func(path): requested.append(path)
 	menu.show_screen(menu.Screen.MISSIONS)
 	var mission_buttons := direct_buttons(menu.missions)
-	check(mission_buttons.size() == 5 and mission_buttons[0].text == "Shooting range" and mission_buttons[4].text == "Back", "The mission list keeps its missions and back button")
+	check(mission_buttons.size() == 6 and mission_buttons[0].text == "Shooting range" and mission_buttons[5].text == "Back", "The mission list keeps its missions and back button")
 	check(menu.challenge_section.visible and menu.challenge_section.get_parent() == menu.missions and menu.challenge_buttons.size() == 4, "Mission select has a challenges section")
 	check(menu.challenge_buttons.map(func(b): return b.text) == ["Calm warm-up", "Gusting crosswind", "Kilometre shot", "Timed sequence"], "Each challenge has a button")
 	menu.challenge_buttons[2].pressed.emit()
