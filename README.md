@@ -31,7 +31,8 @@ Planning and status live in `docs/`:
 | `scenes/levels/challenge_range.gd`, `scenes/challenges/` | Long-shot challenges on the range: the catalog with rules and score formula, and one scene per challenge |
 | `scenes/targets/` | `TargetDummy` with hit zones, `SteelPlate` range target, shared hit-zone helpers |
 | `scenes/enemies/` | `Enemy` state machine, `Perception`, `AlertCoordinator` |
-| `scenes/missions/` | `MissionLog` objectives and `TriggerZone` |
+| `scenes/missions/` | `MissionLog` objectives, `TriggerZone` and the `Witness` a mission must keep alive |
+| `scenes/vehicles/` | `Convoy` (vehicles driving a Path3D route on a timer) and `ConvoyVehicle` (box-built vehicles with hit zones; a rifle round in the engine stops it) |
 | `scenes/weapons/aim_sway.gd` | Breath-hold and sway model |
 | `scenes/player/stealth_kit.gd` | Binoculars, tagging, footstep noise, stones |
 | `scenes/ui/` | HUD, main menu, mission catalog, settings screen, workbench, pause menu, results screen |
@@ -52,6 +53,7 @@ Test range scene (ground, cover blocks, three targets, intel terminal, extractio
 | `scenes/ui/main_menu.tscn` | Main menu: continue, missions, settings. The default scene (F5). |
 | `main.tscn` | Echo Ridge recon mission: collect intel at the terminal, extract. |
 | `compound_mission.tscn` | Walled compound with four patrolling hostiles. Perception, alert states, squad coordination, return fire, lockdown reinforcements. Eliminate every hostile to complete. Open it and press F6. |
+| `lowwater_mission.tscn` | Mission 4, Lowwater Bridge: rain at dusk on a river road. A three-vehicle convoy drives for the bridge on a timer; lead the moving truck from the bluff and put a rifle round through its engine block before it clears the far end, then free the witness from the transport and bring her to the boat landing. Escorts dismount and hunt the shooter. Blockout geometry; see `docs/design/mission-04-lowwater-bridge.md`. Open it and press F6. |
 | `range_mission.tscn` | 1000 m shooting range with a steel plate every 100 m on its own bearing. Open it and press F6. Rings every plate to complete. |
 | `scenes/challenges/*.tscn` | Long-shot challenges on the same range, also under Missions: a calm warm-up (200, 300 and 400 m, six rounds), a gusting crosswind (700 and 800 m at dawn, six rounds), a kilometre shot (1000 m at dusk, three rounds) and a timed sequence (300 to 900 m in order, ten rounds, three minutes). Score: plate metres + 100 per unused round + 10 per second left on the clock; a failure scores 0. Best score, fewest rounds and fastest time are kept per challenge on the Records screen. No saves during a challenge. |
 

@@ -284,6 +284,7 @@ flowchart TD
     ROUTE --> KESTREL[Kestrel Pass]
     ROUTE --> ECHO[Echo Ridge recon]
     ROUTE --> COMPOUND[The Compound]
+    ROUTE --> LOWWATER[Lowwater Bridge]
     PROLOGUE --> BEATS[Skippable intro: the evening and Lena's discovery, saved position]
     BEATS --> HOME[Playable home: three discoveries and Lena's data key]
     HOME --> BREACH[Attack: front door breached, Lena sends Elias out with the key, Accord team sweeps the yard]
@@ -302,7 +303,12 @@ flowchart TD
     UNLOCK --> CONTINUE_RESULT[Continue Story]
     CONTINUE_RESULT --> ECHO
     ECHO --> RESULT
+    CONTINUE_RESULT --> COMPOUND
     COMPOUND --> RESULT
+    CONTINUE_RESULT --> LOWWATER
+    LOWWATER --> CONVOY[Timed convoy: lead the moving truck, stop it before the far end of the bridge]
+    CONVOY --> RESCUE[Free the witness from the transport and reach the boat landing]
+    RESCUE --> RESULT
     UNLOCK --> FUTURE[Later chapters remain locked / in development until playable]
 ```
 
@@ -312,5 +318,6 @@ flowchart TD
 - `StoryDialogue` is a presentation layer. It receives speaker/line events; it does not decide whether a chapter or evidence item is unlocked.
 - Mission objective events can request one-time dialogue and add evidence. Replayed scenes do not repeat already-seen one-time story lines.
 - The prologue stores its current beat so Continue Story resumes the sequence.
-- The current story path connects the prologue to Kestrel Pass, Echo Ridge recon and The Compound. Later campaign chapters are intentionally not selectable until their playable scenes exist.
+- The current story path connects the prologue to Kestrel Pass, Echo Ridge recon, The Compound and Lowwater Bridge. Completing The Compound unlocks Lowwater Bridge and Continue Story launches it; completing Lowwater Bridge unlocks Glass Hollow, which shows as in development. Later campaign chapters are intentionally not selectable until their playable scenes exist.
+- Lowwater Bridge's convoy, riders and witness are level state: `SaveSystem` stores what a level returns from `capture_state()` and hands it back to `restore_state()`, so a checkpoint taken after the convoy stops reloads it stopped.
 - The prologue is a skippable text-and-dialogue opening followed by a playable blockout: the home (three discoveries), the breach, and a stealth escape across the yard past two flashlight-sweeping Accord operatives. Operatives use the shared `Perception` component narrowed to the beam; the van and low cover block sight, crouching lowers exposure, the house is a safe zone, and being spotted resets Elias to the doorway. The `prologue_escape_unseen` story flag records how he got out, and Mara's Kestrel Pass briefing changes to match. The text intro stops before the attack; Lena's loss, the framing and the VARN ACCORD lead are narrated over black after the escape (`StoryCampaign.AFTERMATH_BEATS`). Authored cinematics, an on-screen raid, character art and animation, voice acting and the final boss/ending presentation remain production work.

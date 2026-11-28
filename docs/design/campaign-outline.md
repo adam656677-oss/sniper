@@ -18,7 +18,7 @@ A cinematic playable prologue/tutorial followed by eight main missions. The play
 | 1 | Kestrel Pass | Clear dawn into windy day | Track the raid team; overwatch, gusting crosswind and outpost infiltration | Existing mission scene wired to campaign progression and story radio; full playthrough pending |
 | 2 | Echo Ridge | Clear dawn | Recover a Black Ledger shard and extract under surveillance pressure | Existing recon scene wired to campaign progression and story radio; full playthrough pending |
 | 3 | The Compound | Windy dusk | Identify Commander Rusk; close stealth, body hiding and silent objectives | Existing scene wired to campaign progression and story radio; full playthrough pending |
-| 4 | Lowwater Bridge | Rain, dusk | Intercept convoy and rescue a witness; moving vehicle target and timed objective | Not started |
+| 4 | Lowwater Bridge | Rain, dusk | Intercept convoy and rescue a witness; moving vehicle target and timed objective | Design doc (`mission-04-lowwater-bridge.md`) and playable blockout wired to campaign progression after The Compound, with story radio and Black Ledger File 04; playtest pending |
 | 5 | Glass Hollow | Night | Expose NIGHTGLASS research; thermal optics, power control and smart-optic enemies | Not started |
 | 6 | Saltmarsh Station | Dust storm, noon | Survive Asterion's counter-sniper; decoys and changing sightlines | Not started |
 | 7 | Overwatch | Clear, noon to dusk | Protect Imani and defectors transmitting the ledger; ally protection | Not started |

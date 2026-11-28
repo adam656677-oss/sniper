@@ -41,7 +41,7 @@ World axes: -Z is north, +X is east. The river gap runs north to south through x
 | Overwatch bluff | Centre (200, 10, 255), top 10 m above the road | Spawn and primary firing position. The road is 245 m away at the perpendicular and 300 to 330 m at the bridge |
 | Bluff ramp | West side of the bluff, down to the field at x = 150 | The quiet way down to the road and the riverbank |
 | East river road | From the north-east bend (420, 0, -40) west along z = 0 to the bridge | The convoy's kill zone: a long straight crossing the bluff's line of fire |
-| North-east cutting | Rock walls around (480, 0, -80) | Hides the convoy's holding point, so it appears around the bend |
+| North-east cutting | Rock walls either side of the first 100 m of road from (560, 0, -150) | Hides the convoy's holding point, so it appears around the bend |
 | Pumphouse | (52, 0, 34), 34 m south of the road near the bridge | Close firing position: little lead, but inside the escorts' reach |
 | Riverbank rocks | Along x = 25 to 60, south of the road | Cover from the pumphouse down to the landing |
 | Lowwater Bridge | Deck from x = 22 to x = -22 over the river gap, 8 m wide, low rails | The timed line: the convoy is lost once the truck clears the far (west) end |
@@ -73,15 +73,18 @@ The convoy is a `Path3D` (`Convoy`, `scenes/vehicles/convoy.gd`) with one `PathF
 
 | Value | Tuning |
 |---|---|
-| Departure | 20 s after the mission starts |
+| Departure | 20 s after the mission starts, accelerating from rest at 2.5 m/s² |
 | Cruise | 9 m/s (about 32 km/h on a wet single-lane road) |
 | Dash | 14 m/s, reached at 2.5 m/s² after any round hits a vehicle without disabling it |
-| Braking | 6 m/s² once the truck's engine is hit; the column halts as one |
+| Braking | 6 m/s² once the truck's engine is hit; the column halts as one (about 7 m from cruise) |
 | Vehicle spacing | 16 m between path positions |
-| Truck emerges around the bend | about 38 s |
-| Truck crosses the bluff's perpendicular (x = 200) | about 63 s |
-| Truck reaches the near end of the bridge (secondary lost) | about 83 s at cruise |
-| Truck clears the far end of the bridge (mission lost) | about 88 s at cruise; sooner after a dash |
+| Route length | 735 m; the bridge's near end is at 583 m and its far end at 627 m |
+| Truck first visible from the bluff, out of the cutting | about 29 s, 450 m away |
+| Truck crosses the bluff's perpendicular (x = 200, 246 m) | about 65 s |
+| Truck reaches the near end of the bridge (secondary lost) | about 84 s at cruise |
+| Truck clears the far end of the bridge (mission lost) | about 89 s at cruise; sooner after a dash |
+
+These are measured from the blockout. The engine shot is only possible while the truck is in view, so the player has about a minute: the first 35 seconds are long, angled shots as the column rounds the bend, the best shot is the perpendicular crossing, and the last 20 seconds are 300 m and more toward the bridge.
 
 The HUD conditions line counts the convoy down: "departs in", then "reaches the far bank in", then "stopped" or "across the bridge".
 
@@ -133,8 +136,9 @@ Simulated projectile ballistics against a moving target, range and holdover, hit
 - Vehicle models with wheels, lights and a visible engine break-down (steam, a dead stop) instead of boxes.
 - Rain particles, wet materials and splash impacts; the rain is currently the fog, visibility and hearing preset only.
 - Engine and road audio so the player can hear the convoy coming, and an engine-kill sound.
-- A character model and animation for Nadia; she is currently a placeholder figure that follows Elias.
+- A character model and animation for Nadia; she is currently a placeholder figure that follows Elias, stops at walls and edges, and catches up directly if she falls more than 40 m behind (a stand-in for pathfinding).
 - Navigation that keeps escorts off obstacles (the navigation mesh covers the banks and the deck only).
+- Riders are hidden inside their vehicles rather than seated; a takedown on a rider through the side of a moving vehicle is not prevented yet, and the convoy does not stop for a player standing in the road.
 
 ## Acceptance
 
