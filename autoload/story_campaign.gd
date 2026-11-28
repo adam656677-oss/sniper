@@ -31,7 +31,7 @@ const CHAPTERS := {
 	"kestrel_pass": {"title": "Kestrel Pass", "scene": "res://kestrel_mission.tscn", "next": "echo_ridge"},
 	"echo_ridge": {"title": "Echo Ridge", "scene": "res://main.tscn", "next": "compound"},
 	"compound": {"title": "The Compound", "scene": "res://compound_mission.tscn", "next": "lowwater_bridge"},
-	"lowwater_bridge": {"title": "Lowwater Bridge", "scene": "", "next": "glass_hollow"},
+	"lowwater_bridge": {"title": "Lowwater Bridge", "scene": "res://lowwater_mission.tscn", "next": "glass_hollow"},
 	"glass_hollow": {"title": "Glass Hollow", "scene": "", "next": "saltmarsh_station"},
 	"saltmarsh_station": {"title": "Saltmarsh Station", "scene": "", "next": "overwatch"},
 	"overwatch": {"title": "Overwatch", "scene": "", "next": "high_cairn"},
@@ -41,7 +41,8 @@ const CHAPTERS := {
 const SCENE_TO_CHAPTER := {
 	"res://kestrel_mission.tscn": "kestrel_pass",
 	"res://main.tscn": "echo_ridge",
-	"res://compound_mission.tscn": "compound"
+	"res://compound_mission.tscn": "compound",
+	"res://lowwater_mission.tscn": "lowwater_bridge"
 }
 
 var active := false
@@ -165,6 +166,9 @@ func evidence_lines() -> Array[String]:
 			"black_ledger_fragment_01":
 				lines.append(tr("FILE 01 — THE DEPOT LEDGER"))
 				lines.append(tr("A payment trail links the Varn Accord raid team to an Asterion shell account. The authorization mark is partially corrupted, but the NIGHTGLASS program tag is intact."))
+			"black_ledger_fragment_04":
+				lines.append(tr("FILE 04 — THE LOWWATER SERVER"))
+				lines.append(tr("The convoy's server is a NIGHTGLASS field node. Its dispatch log routes Varn Accord orders through a director-level Asterion key. Nadia Senn audited the same key before she was detained."))
 			_:
 				lines.append(tr("RECOVERED FILE: %s") % evidence_id)
 	return lines
@@ -191,6 +195,8 @@ func on_mission_started(scene_path: String) -> void:
 			radio_once("echo_ridge_briefing", "IMANI ROOK — RADIO", "I have the first fragment. The names are scrubbed, but the routing mark is intact. Bring me the rest and I can tell you who paid for the raid.")
 		"compound":
 			radio_once("compound_briefing", "MARA QUILL — RADIO", "The Accord moved its archive to this compound. Rusk's people are guarding it. Stay sharp, Echo. He's closer than you think.")
+		"lowwater_bridge":
+			radio_once("lowwater_briefing", "MARA QUILL — RADIO", "Rain's on the river road, Echo. Three vehicles: an escort car, the server truck and an armoured transport with Nadia Senn in the back. If the truck clears the far end of Lowwater Bridge, we lose her and the server. Put a round through its engine block, and lead it. It won't stop for you.")
 
 func on_objective_completed(scene_path: String, objective_id: String) -> void:
 	if not active:
@@ -204,6 +210,15 @@ func on_objective_completed(scene_path: String, objective_id: String) -> void:
 				radio_once("kestrel_ledger_recovered", "IMANI ROOK — RADIO", "I'm reading the fragment now. This isn't a depot manifest. It's a payment trail. One program name keeps appearing: NIGHTGLASS.")
 			"radio":
 				radio_once("kestrel_radio_disabled", "MARA QUILL — RADIO", "Mast is dark. That buys you a little time. Get to the saddle before they bring in another team.")
+	elif scene_path == "res://lowwater_mission.tscn":
+		match objective_id:
+			"convoy":
+				radio_once("lowwater_convoy_stopped", "MARA QUILL — RADIO", "Truck's dead on the road. The escorts are out and coming for your position. The transport's guard stayed with the van. Get Nadia out.")
+			"witness":
+				radio_once("lowwater_witness_freed", "NADIA SENN", "You're Lena's husband. She said you'd come if anything happened to her. Get me off this road and I'll tell you everything I audited.")
+			"server":
+				add_evidence("black_ledger_fragment_04")
+				radio_once("lowwater_server_recovered", "IMANI ROOK — RADIO", "That drive is a NIGHTGLASS field node. Dispatch orders, routing keys, and somebody at director level signed for all of it. Keep it dry.")
 
 func choose_ending(choice: String) -> bool:
 	if not ["release", "inquiry", "destroy"].has(choice) or not active:
