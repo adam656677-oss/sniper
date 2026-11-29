@@ -104,6 +104,7 @@ func load_slot(slot: String) -> bool:
 func on_impact(position: Vector3, normal: Vector3, body: Node3D) -> void:
 	var living := body != null and body.has_method("take_hit")
 	feedback.impact(position, normal, not living, impact_surface_for(body))
+	level.report_impact(position, body)
 
 func impact_surface_for(body: Node3D) -> String:
 	return ImpactSurfaces.surface_for(body)
@@ -340,6 +341,8 @@ func update_hud() -> void:
 		extras += "  |  " + InputGlyphs.fill(tr("CARRYING BODY ({interact} to drop)"))
 	if player.suppression > 0.3:
 		extras += "  |  " + tr("SUPPRESSED")
+	for cue in level.threat_cues():
+		extras += "  |  " + cue
 	lines.append(tr("Stones %d%s") % [stealth.stones, extras])
 	if killcam.active() or killcam.following:
 		lines.append(InputGlyphs.fill(tr("LONG SHOT %.0f m  ({skip_killcam} to skip)")) % last_long_shot)
