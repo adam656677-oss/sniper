@@ -10,6 +10,12 @@ func check(condition: bool, label: String) -> void:
 		failures += 1
 		push_error("FAIL: " + label)
 
+func beats_text(beats: Array) -> String:
+	var text := ""
+	for beat in beats:
+		text += String(beat.text) + "\n"
+	return text
+
 func _initialize() -> void:
 	call_deferred("run_tests")
 
@@ -18,7 +24,9 @@ func run_tests() -> void:
 	story.start_new_campaign()
 	check(story.active and story.active_chapter == "prologue", "New campaign begins at the prologue")
 	check(story.can_continue() and story.continue_scene_path() == "res://scenes/ui/story_prologue.tscn", "New campaign can resume the prologue")
-	check(story.PROLOGUE_BEATS.size() >= 8, "Prologue has a multi-beat narrative sequence")
+	check(story.PROLOGUE_BEATS.size() >= 3, "Prologue intro sets up the evening over several beats")
+	check(not beats_text(story.PROLOGUE_BEATS).contains("VARN ACCORD") and not beats_text(story.PROLOGUE_BEATS).contains("terrorist"), "Prologue intro stops before the attack the player is about to play")
+	check(story.AFTERMATH_BEATS.size() >= 3 and beats_text(story.AFTERMATH_BEATS).contains("VARN ACCORD") and beats_text(story.AFTERMATH_BEATS).contains("Lena"), "Prologue aftermath carries Lena's loss, the framing and the first lead")
 	var prologue_scene: PackedScene = load("res://scenes/ui/story_prologue.tscn")
 	check(prologue_scene != null, "Prologue scene resource loads")
 	if prologue_scene == null:
@@ -35,7 +43,9 @@ func run_tests() -> void:
 		root.add_child(home)
 		await process_frame
 		check(home.player != null and home.camera != null, "Playable prologue creates a first-person player and camera")
-		check(home.interactables.size() == 4, "Playable prologue exposes three story discoveries and an exit")
+		home.auto_transition = false
+		check(home.interactables.size() == 3, "Playable prologue exposes three story discoveries")
+		check(home.attack_lights.size() == 2 and home.fade_rect != null, "Prologue builds exterior headlights and a cinematic fade")
 		check(home.interact_with("photo") and home.interact_with("lena") and home.interact_with("ledger"), "Player can inspect the photo, talk to Lena and recover her data key")
 		check(home.attack_started and story.has_evidence("black_ledger_fragment_00"), "Three discoveries trigger the home attack and recover ledger evidence")
 		story.set_flag("prologue_intro_seen", true)
@@ -54,6 +64,17 @@ func run_tests() -> void:
 	check(story.complete_prologue(), "Prologue completion advances campaign")
 	check(story.is_chapter_complete("prologue") and story.is_chapter_unlocked("kestrel_pass"), "Completing prologue unlocks Kestrel Pass")
 	check(story.active_chapter == "kestrel_pass" and story.continue_scene_path() == "res://kestrel_mission.tscn", "Continue Story launches the next playable chapter")
+	var briefing_dialogue = root.get_node("StoryDialogue")
+	briefing_dialogue.clear_queue()
+	story.set_flag("prologue_escape_unseen", true)
+	story.on_mission_started("res://kestrel_mission.tscn")
+	check(briefing_dialogue.line_label.text.contains("died in that fire"), "Kestrel briefing acknowledges an unseen prologue escape")
+	briefing_dialogue.clear_queue()
+	story.seen_dialogue.erase("kestrel_briefing")
+	story.set_flag("prologue_escape_unseen", false)
+	story.on_mission_started("res://kestrel_mission.tscn")
+	check(briefing_dialogue.line_label.text.contains("know you got out"), "Kestrel briefing acknowledges that Elias was seen escaping")
+	briefing_dialogue.clear_queue()
 	check(story.radio_once("test_radio", "MARA", "Radio check."), "First radio beat is accepted")
 	check(not story.radio_once("test_radio", "MARA", "Radio check."), "Radio beat does not replay after it has been seen")
 	var dialogue = root.get_node("StoryDialogue")
@@ -72,6 +93,31 @@ func run_tests() -> void:
 	check(story.continue_scene_path() == "res://main.tscn", "Echo Ridge chapter maps to its existing playable scene")
 	check(not story.record_mission_completed("res://compound_mission.tscn"), "Out-of-order mission cannot advance the story")
 	check(story.record_mission_completed("res://main.tscn") and story.active_chapter == "compound", "Echo Ridge completion advances to the compound")
+	# The Compound continues into Lowwater Bridge, the fourth chapter.
+	check(story.CHAPTERS.lowwater_bridge.scene == "res://lowwater_mission.tscn" and story.SCENE_TO_CHAPTER.get("res://lowwater_mission.tscn", "") == "lowwater_bridge", "Lowwater Bridge chapter maps to its playable scene")
+	check(story.record_mission_completed("res://compound_mission.tscn") and story.is_chapter_complete("compound") and story.is_chapter_unlocked("lowwater_bridge") and story.active_chapter == "lowwater_bridge", "Completing The Compound unlocks Lowwater Bridge")
+	check(story.can_continue() and story.continue_scene_path() == "res://lowwater_mission.tscn", "Continue Story after The Compound launches Lowwater Bridge")
+	var menu = load("res://scenes/ui/main_menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	var requested: Array = []
+	menu.scene_changer = func(path): requested.append(path)
+	check(not menu.continue_story_button.disabled and menu.continue_story() == "res://lowwater_mission.tscn" and requested == ["res://lowwater_mission.tscn"] and story.active_chapter == "lowwater_bridge", "The menu's Continue Story routes from The Compound into Lowwater Bridge")
+	menu.queue_free()
+	await process_frame
+	dialogue.clear_queue()
+	story.on_mission_started("res://lowwater_mission.tscn")
+	check(dialogue.panel.visible and dialogue.line_label.text.contains("Lowwater Bridge") and story.seen_dialogue.has("lowwater_briefing"), "Lowwater Bridge opens with Mara's briefing")
+	dialogue.clear_queue()
+	story.on_mission_started("res://lowwater_mission.tscn")
+	check(not dialogue.panel.visible, "The Lowwater briefing plays only once")
+	story.on_objective_completed("res://lowwater_mission.tscn", "convoy")
+	check(story.seen_dialogue.has("lowwater_convoy_stopped") and dialogue.line_label.text.contains("Truck's dead"), "Stopping the convoy plays its radio beat")
+	story.on_objective_completed("res://lowwater_mission.tscn", "witness")
+	story.on_objective_completed("res://lowwater_mission.tscn", "server")
+	check(story.seen_dialogue.has("lowwater_witness_freed") and story.seen_dialogue.has("lowwater_server_recovered") and story.has_evidence("black_ledger_fragment_04"), "Freeing the witness and recovering the server play their beats and file the server as evidence")
+	dialogue.clear_queue()
+	check(story.record_mission_completed("res://lowwater_mission.tscn") and story.is_chapter_complete("lowwater_bridge") and story.active_chapter == "glass_hollow" and not story.can_continue(), "Lowwater Bridge advances to Glass Hollow, which is still in development")
 	check(story.choose_ending("release") and story.ending == "release", "Ending decision is stored")
 	check(story.save_campaign(), "Campaign state saves to disk")
 	var saved_chapter: String = story.active_chapter

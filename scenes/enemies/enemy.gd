@@ -139,7 +139,7 @@ func receive_contact(position: Vector3) -> void:
 # loudness 1.0 is close and unmistakable; 0.5 is distant or thrown; below 0.5
 # is a faint sound such as footsteps that only makes a patrol suspicious.
 func on_noise(position: Vector3, loudness: float) -> void:
-	if not is_alive():
+	if not is_alive() or not perception.hears:
 		return
 	last_known = position
 	has_last_known = true

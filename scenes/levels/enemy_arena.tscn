@@ -1,0 +1,134 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/enemy_arena.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/counter_sniper.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/drone.tscn" id="4"]
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(800, 1, 800)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(800, 1, 800)
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.36, 0.34, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="concrete_mat"]
+albedo_color = Color(0.5, 0.48, 0.44, 1)
+
+[sub_resource type="BoxMesh" id="tower_mesh"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="tower_shape"]
+size = Vector3(4, 6, 4)
+
+[sub_resource type="BoxMesh" id="parapet_mesh"]
+size = Vector3(4, 1, 0.4)
+
+[sub_resource type="BoxShape3D" id="parapet_shape"]
+size = Vector3(4, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="shed_mesh"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="BoxShape3D" id="shed_shape"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+size = Vector3(4, 1.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(4, 1.2, 0.5)
+
+[node name="EnemyArena" type="Node3D"]
+script = ExtResource("1")
+spawn_point = Vector3(0, 1, 0)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.409576, -0.286788, 0, 0.573576, 0.819152, 0.5, -0.709406, 0.496732, 0, 10, 0)
+light_energy = 1.4
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -200)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("ground_mesh")
+material_override = SubResource("ground_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ground_shape")
+
+[node name="TowerA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 3, -320)
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerA"]
+mesh = SubResource("tower_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerA"]
+shape = SubResource("tower_shape")
+
+[node name="ParapetA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 6.5, -318.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParapetA"]
+mesh = SubResource("parapet_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="ParapetA"]
+shape = SubResource("parapet_shape")
+
+[node name="TowerB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3, -330)
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerB"]
+mesh = SubResource("tower_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerB"]
+shape = SubResource("tower_shape")
+
+[node name="ParapetB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6.5, -328.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParapetB"]
+mesh = SubResource("parapet_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="ParapetB"]
+shape = SubResource("parapet_shape")
+
+[node name="Shed" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 1.5, -70)
+
+[node name="Mesh" type="MeshInstance3D" parent="Shed"]
+mesh = SubResource("shed_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="Shed"]
+shape = SubResource("shed_shape")
+
+[node name="LowWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.6, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="LowWall"]
+mesh = SubResource("wall_mesh")
+material_override = SubResource("concrete_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="LowWall"]
+shape = SubResource("wall_shape")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="CounterSniper" parent="Enemies" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 7, -320)
+nests = PackedVector3Array(-20, 7, -320, 25, 7, -330)
+
+[node name="Drone" parent="Enemies" instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 20, -40)
+patrol_points = PackedVector3Array(-25, 20, -40, 25, 20, -40, 25, 20, -90, -25, 20, -90)
+
+[node name="Guard" parent="Enemies" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, -60)
+patrol_points = PackedVector3Array(15, 1, -60, 15, 1, -85)

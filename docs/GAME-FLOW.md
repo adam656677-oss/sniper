@@ -103,9 +103,10 @@ flowchart TB
 |---|---|
 | `GameState` | Shared mission state: pause, completion/failure, difficulty and mission-level flags |
 | `Settings` | Saved user preferences, controls, sensitivity, video/audio and accessibility options |
+| `InputGlyphs` | Last input device (keyboard and mouse or controller) and device-aware prompt text for each action's current binding |
 | `SaveSystem` | Versioned save data, checkpoints, quick save/load and validation of corrupt or incompatible files |
 | `Loadout` | Installed weapon parts and per-weapon configurations |
-| `Progression` | Mission records, best score/time/shot distance, unlocks and achievements |
+| `Progression` | Mission records, best score/time/shot distance, the long-shot challenge leaderboard (best score, fewest rounds, fastest time), unlocks and achievements |
 | `AudioDirector` | Positional gameplay sound events and SFX preference handling |
 | `StoryCampaign` | Saved story chapter, unlocks, evidence, seen dialogue, flags and ending decision |
 | `StoryDialogue` | Shared subtitle/radio overlay that presents lines requested by the story campaign |
@@ -180,7 +181,7 @@ stateDiagram-v2
     Dead --> [*]
 ```
 
-Enemy perception combines sight, distance, occlusion, stance/light exposure and hearing. Gunshots, footsteps and distractions are stimuli. Each enemy changes its own state; the alert coordinator shares last-known player information, changes the overall alert level and can trigger reinforcements. Body discovery is another world stimulus. The finished game still needs authored animations, varied characters, convincing hit reactions and ragdoll/death presentation.
+Enemy perception combines sight, distance, occlusion, stance/light exposure and hearing. Gunshots, footsteps and distractions are stimuli. Each enemy changes its own state; the alert coordinator shares last-known player information, changes the overall alert level and can trigger reinforcements. Body discovery is another world stimulus. Two further types reuse the same `Enemy` and `Perception` with their own phases: a counter-sniper with a long, narrow scope that telegraphs each shot with a glint (scanning, acquiring, aim hold, shot, relocation), and a deaf recon drone whose downward sensor feeds contacts to the coordinator and whose loss raises suspicion; see [enemy-types.md](enemy-types.md). The finished game still needs authored animations, varied characters, convincing hit reactions and ragdoll/death presentation.
 
 ## 5. Mission lifecycle and objective rules
 
@@ -246,7 +247,7 @@ The automated Windows runtime smoke test is not a substitute for a human playtes
 | Mission coordinator | `mission.gd`, `main.tscn`, `kestrel_mission.tscn`, `compound_mission.tscn` |
 | Player | `scenes/player/player.tscn`, `scenes/player/player.gd`, `scenes/player/stealth_kit.gd` |
 | Weapons and scope | `scenes/weapons/`, `ballistics.gd`, `scope_overlay.gd` |
-| Enemies | `scenes/enemies/enemy.gd`, `perception.gd`, `alert_coordinator.gd`, `enemy_visual.gd` |
+| Enemies | `scenes/enemies/enemy.gd`, `perception.gd`, `alert_coordinator.gd`, `enemy_visual.gd`, `counter_sniper.gd`, `drone.gd`; test arena `scenes/levels/enemy_arena.tscn` |
 | Levels and atmosphere | `scenes/levels/` |
 | Objectives | `scenes/missions/mission_log.gd`, `trigger_zone.gd` |
 | Feedback and takedowns | `scenes/fx/shot_feedback.gd`, `scenes/killcam.gd`, `scenes/takedown_controller.gd` |
@@ -283,8 +284,15 @@ flowchart TD
     ROUTE --> KESTREL[Kestrel Pass]
     ROUTE --> ECHO[Echo Ridge recon]
     ROUTE --> COMPOUND[The Compound]
-    PROLOGUE --> BEATS[Skippable narrative beats and saved position]
-    BEATS --> COMPLETE_PROLOGUE[Complete prologue]
+    ROUTE --> LOWWATER[Lowwater Bridge]
+    PROLOGUE --> BEATS[Skippable intro: the evening and Lena's discovery, saved position]
+    BEATS --> HOME[Playable home: three discoveries and Lena's data key]
+    HOME --> BREACH[Attack: front door breached, Lena sends Elias out with the key, Accord team sweeps the yard]
+    BREACH --> SWEEP{Exposure meter full?}
+    SWEEP -->|yes: spotted| DOORWAY[Reset to the doorway, Mara radio hint]
+    DOORWAY --> BREACH
+    SWEEP -->|no: reach the tree line| AFTERMATH[Fade to black: aftermath narration, Lena's loss and the framing]
+    AFTERMATH --> COMPLETE_PROLOGUE[Complete prologue and record unseen or seen escape]
     COMPLETE_PROLOGUE --> KESTREL
     KESTREL --> RADIO[StoryDialogue radio/subtitle beats]
     RADIO --> OBJECTIVES[Mission objectives and player choices]
@@ -295,7 +303,12 @@ flowchart TD
     UNLOCK --> CONTINUE_RESULT[Continue Story]
     CONTINUE_RESULT --> ECHO
     ECHO --> RESULT
+    CONTINUE_RESULT --> COMPOUND
     COMPOUND --> RESULT
+    CONTINUE_RESULT --> LOWWATER
+    LOWWATER --> CONVOY[Timed convoy: lead the moving truck, stop it before the far end of the bridge]
+    CONVOY --> RESCUE[Free the witness from the transport and reach the boat landing]
+    RESCUE --> RESULT
     UNLOCK --> FUTURE[Later chapters remain locked / in development until playable]
 ```
 
@@ -305,5 +318,6 @@ flowchart TD
 - `StoryDialogue` is a presentation layer. It receives speaker/line events; it does not decide whether a chapter or evidence item is unlocked.
 - Mission objective events can request one-time dialogue and add evidence. Replayed scenes do not repeat already-seen one-time story lines.
 - The prologue stores its current beat so Continue Story resumes the sequence.
-- The current story path connects the prologue to Kestrel Pass, Echo Ridge recon and The Compound. Later campaign chapters are intentionally not selectable until their playable scenes exist.
-- The current prologue is a text-and-dialogue cinematic presentation. A fully playable 3D home/ambush sequence, authored cinematics, voice acting and the final boss/ending presentation remain production work.
+- The current story path connects the prologue to Kestrel Pass, Echo Ridge recon, The Compound and Lowwater Bridge. Completing The Compound unlocks Lowwater Bridge and Continue Story launches it; completing Lowwater Bridge unlocks Glass Hollow, which shows as in development. Later campaign chapters are intentionally not selectable until their playable scenes exist.
+- Lowwater Bridge's convoy, riders and witness are level state: `SaveSystem` stores what a level returns from `capture_state()` and hands it back to `restore_state()`, so a checkpoint taken after the convoy stops reloads it stopped.
+- The prologue is a skippable text-and-dialogue opening followed by a playable blockout: the home (three discoveries), the breach, and a stealth escape across the yard past two flashlight-sweeping Accord operatives. Operatives use the shared `Perception` component narrowed to the beam; the van and low cover block sight, crouching lowers exposure, the house is a safe zone, and being spotted resets Elias to the doorway. The `prologue_escape_unseen` story flag records how he got out, and Mara's Kestrel Pass briefing changes to match. The text intro stops before the attack; Lena's loss, the framing and the VARN ACCORD lead are narrated over black after the escape (`StoryCampaign.AFTERMATH_BEATS`). Authored cinematics, an on-screen raid, character art and animation, voice acting and the final boss/ending presentation remain production work.

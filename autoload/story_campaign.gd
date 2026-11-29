@@ -14,12 +14,16 @@ const PROLOGUE_BEATS := [
 	{"speaker": "NARRATOR", "text": "MERIDIAN CORRIDOR — 2041.\nA quiet home, far from the city lights. For the first time in years, Elias Vance believes the war is behind him."},
 	{"speaker": "LENA VALE", "text": "You said we'd get one normal evening. No radios. No work. Just us."},
 	{"speaker": "ELIAS VANCE", "text": "I kept my promise. The phone is off. The world can wait until morning."},
-	{"speaker": "LENA VALE", "text": "I wish it could. I found something inside Asterion's system. Names, payments, people who were supposed to have disappeared. They're calling it NIGHTGLASS."},
-	{"speaker": "NARRATOR", "text": "Outside, headlights cut through the trees. The power dies. A team moves toward the house with practiced silence."},
-	{"speaker": "MARA QUILL — RADIO", "text": "Elias, this is Mara. Get down! That's not a police response. Move, now!"},
-	{"speaker": "NARRATOR", "text": "The strike team leaves the house burning. Lena is gone. Elias survives beneath the wreckage, wounded and alone. By sunrise, Asterion has already rewritten the story: Elias Vance is the terrorist responsible."},
+	{"speaker": "LENA VALE", "text": "I wish it could. I found something inside Asterion's system. Names, payments, people who were supposed to have disappeared. They're calling it NIGHTGLASS."}
+]
+
+# Played over black after the playable escape, before Kestrel Pass. The intro
+# above stops before the attack because the player lives through it in the home.
+const AFTERMATH_BEATS := [
+	{"speaker": "NARRATOR", "text": "From the tree line, Elias watches the strike team leave the house burning. Lena never made it out."},
+	{"speaker": "NARRATOR", "text": "By sunrise, Asterion has already rewritten the story: Elias Vance is the terrorist responsible."},
 	{"speaker": "ELIAS VANCE", "text": "Lena... I'm sorry. I should have seen them coming."},
-	{"speaker": "NARRATOR", "text": "A damaged data key is still in his hand. One fragment of Lena's Black Ledger. One name in the operation log: VARN ACCORD."}
+	{"speaker": "NARRATOR", "text": "Her data key is still in his hand. One fragment of Lena's Black Ledger. One name in the operation log: VARN ACCORD."}
 ]
 
 const CHAPTERS := {
@@ -27,7 +31,7 @@ const CHAPTERS := {
 	"kestrel_pass": {"title": "Kestrel Pass", "scene": "res://kestrel_mission.tscn", "next": "echo_ridge"},
 	"echo_ridge": {"title": "Echo Ridge", "scene": "res://main.tscn", "next": "compound"},
 	"compound": {"title": "The Compound", "scene": "res://compound_mission.tscn", "next": "lowwater_bridge"},
-	"lowwater_bridge": {"title": "Lowwater Bridge", "scene": "", "next": "glass_hollow"},
+	"lowwater_bridge": {"title": "Lowwater Bridge", "scene": "res://lowwater_mission.tscn", "next": "glass_hollow"},
 	"glass_hollow": {"title": "Glass Hollow", "scene": "", "next": "saltmarsh_station"},
 	"saltmarsh_station": {"title": "Saltmarsh Station", "scene": "", "next": "overwatch"},
 	"overwatch": {"title": "Overwatch", "scene": "", "next": "high_cairn"},
@@ -37,7 +41,8 @@ const CHAPTERS := {
 const SCENE_TO_CHAPTER := {
 	"res://kestrel_mission.tscn": "kestrel_pass",
 	"res://main.tscn": "echo_ridge",
-	"res://compound_mission.tscn": "compound"
+	"res://compound_mission.tscn": "compound",
+	"res://lowwater_mission.tscn": "lowwater_bridge"
 }
 
 var active := false
@@ -161,6 +166,9 @@ func evidence_lines() -> Array[String]:
 			"black_ledger_fragment_01":
 				lines.append(tr("FILE 01 — THE DEPOT LEDGER"))
 				lines.append(tr("A payment trail links the Varn Accord raid team to an Asterion shell account. The authorization mark is partially corrupted, but the NIGHTGLASS program tag is intact."))
+			"black_ledger_fragment_04":
+				lines.append(tr("FILE 04 — THE LOWWATER SERVER"))
+				lines.append(tr("The convoy's server is a NIGHTGLASS field node. Its dispatch log routes Varn Accord orders through a director-level Asterion key. Nadia Senn audited the same key before she was detained."))
 			_:
 				lines.append(tr("RECOVERED FILE: %s") % evidence_id)
 	return lines
@@ -178,11 +186,17 @@ func on_mission_started(scene_path: String) -> void:
 		return
 	match active_chapter:
 		"kestrel_pass":
-			radio_once("kestrel_briefing", "MARA QUILL — RADIO", "Echo, confirm your position. The depot supplied the team that hit your home. Find the records office. We need proof, not another blind shot.")
+			# The briefing acknowledges how Elias got out of the prologue.
+			if bool(get_flag("prologue_escape_unseen", false)):
+				radio_once("kestrel_briefing", "MARA QUILL — RADIO", "Echo, they never saw you leave. The Accord thinks you died in that fire, so let's keep it that way. The depot supplied the team that hit your home. Find the records office.")
+			else:
+				radio_once("kestrel_briefing", "MARA QUILL — RADIO", "Echo, they know you got out. Expect them to be watching the roads. The depot supplied the team that hit your home. Find the records office. We need proof, not another blind shot.")
 		"echo_ridge":
 			radio_once("echo_ridge_briefing", "IMANI ROOK — RADIO", "I have the first fragment. The names are scrubbed, but the routing mark is intact. Bring me the rest and I can tell you who paid for the raid.")
 		"compound":
 			radio_once("compound_briefing", "MARA QUILL — RADIO", "The Accord moved its archive to this compound. Rusk's people are guarding it. Stay sharp, Echo. He's closer than you think.")
+		"lowwater_bridge":
+			radio_once("lowwater_briefing", "MARA QUILL — RADIO", "Rain's on the river road, Echo. Three vehicles: an escort car, the server truck and an armoured transport with Nadia Senn in the back. If the truck clears the far end of Lowwater Bridge, we lose her and the server. Put a round through its engine block, and lead it. It won't stop for you.")
 
 func on_objective_completed(scene_path: String, objective_id: String) -> void:
 	if not active:
@@ -196,6 +210,15 @@ func on_objective_completed(scene_path: String, objective_id: String) -> void:
 				radio_once("kestrel_ledger_recovered", "IMANI ROOK — RADIO", "I'm reading the fragment now. This isn't a depot manifest. It's a payment trail. One program name keeps appearing: NIGHTGLASS.")
 			"radio":
 				radio_once("kestrel_radio_disabled", "MARA QUILL — RADIO", "Mast is dark. That buys you a little time. Get to the saddle before they bring in another team.")
+	elif scene_path == "res://lowwater_mission.tscn":
+		match objective_id:
+			"convoy":
+				radio_once("lowwater_convoy_stopped", "MARA QUILL — RADIO", "Truck's dead on the road. The escorts are out and coming for your position. The transport's guard stayed with the van. Get Nadia out.")
+			"witness":
+				radio_once("lowwater_witness_freed", "NADIA SENN", "You're Lena's husband. She said you'd come if anything happened to her. Get me off this road and I'll tell you everything I audited.")
+			"server":
+				add_evidence("black_ledger_fragment_04")
+				radio_once("lowwater_server_recovered", "IMANI ROOK — RADIO", "That drive is a NIGHTGLASS field node. Dispatch orders, routing keys, and somebody at director level signed for all of it. Keep it dry.")
 
 func choose_ending(choice: String) -> bool:
 	if not ["release", "inquiry", "destroy"].has(choice) or not active:

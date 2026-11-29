@@ -110,6 +110,27 @@ func run_tests() -> void:
 	check(state.finished and not state.failed, "Reaching the gate completes the mission")
 	game.queue_free()
 	await process_frame
+	# Lowwater Bridge: a timed convoy primary, a hidden rescue and a witness who must live.
+	game = load("res://lowwater_mission.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	level = game.level
+	game.set_physics_process(false)
+	level.set_physics_process(false)
+	for enemy in level.enemies:
+		enemy.set_physics_process(false)
+	var log_lw = level.mission_log
+	check(log_lw.find("convoy").kind == log_lw.Kind.PRIMARY and log_lw.status("convoy") == log_lw.Status.ACTIVE and log_lw.status("witness") == log_lw.Status.HIDDEN and log_lw.status("exfil") == log_lw.Status.HIDDEN, "Lowwater Bridge opens on the timed convoy primary with the rescue hidden")
+	check(log_lw.lines().size() == 5 and level.objective_text().contains("Stop the convoy"), "Its HUD lists the convoy, server, bridge and optional objectives")
+	var van = level.convoy.vehicles[2]
+	level.on_body_hit(level.convoy.vehicles[0], -1, 90.0, 250.0)
+	check(game.stats.kills == 0 and level.convoy.vehicles[0].hits == 1 and not level.convoy.vehicles[0].disabled, "A round on the armoured escort car is a hit, never a kill or a stop")
+	level.witness.die()
+	check(log_lw.status("witness") == log_lw.Status.FAILED and log_lw.status("nonlethal") == log_lw.Status.FAILED and not van.disabled, "The witness dying fails the rescue primary")
+	game.check_outcome()
+	check(state.failed, "Losing the witness fails Lowwater Bridge")
+	game.queue_free()
+	await process_frame
 	# Primary failure ends the mission.
 	game = load("res://compound_mission.tscn").instantiate()
 	root.add_child(game)

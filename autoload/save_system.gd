@@ -71,7 +71,9 @@ func capture(mission: Node) -> Dictionary:
 		"dead_enemies": dead_enemies,
 		"dead_targets": dead_targets,
 		"plates": plates,
-		"coordinator": {"level": level.coordinator.level, "bodies": bodies_to_save(level.coordinator.bodies)}
+		"coordinator": {"level": level.coordinator.level, "bodies": bodies_to_save(level.coordinator.bodies)},
+		# Level-specific state (Lowwater Bridge's convoy and witness); {} for most levels.
+		"level_state": level.capture_state() if level.has_method("capture_state") else {}
 	}
 
 static func bodies_to_save(bodies: Dictionary) -> Dictionary:
@@ -149,7 +151,12 @@ func apply(mission: Node, data: Dictionary) -> void:
 	var w: Dictionary = data.weapon
 	for index in range(mini(weapon.stored.size(), w.get("stored", []).size())):
 		var entry: Dictionary = w.stored[index]
-		weapon.stored[index] = {"ammo": int(entry.get("ammo", 0)), "reserve": int(entry.get("reserve", 0)), "cooldown": float(entry.get("cooldown", 0.0))}
+		# The workbench can swap the rifle in a slot between saving and loading,
+		# so clamp to the weapon that is in the slot now.
+		var slot_profile: WeaponProfile = weapon.profiles[index]
+		var ammo := clampi(int(entry.get("ammo", 0)), 0, slot_profile.capacity)
+		var reserve := clampi(int(entry.get("reserve", 0)), 0, slot_profile.reserve)
+		weapon.stored[index] = {"ammo": ammo, "reserve": reserve, "cooldown": float(entry.get("cooldown", 0.0))}
 	for index in range(mini(weapon.zero_ranges.size(), w.get("zero_ranges", []).size())):
 		weapon.zero_ranges[index] = float(w.zero_ranges[index])
 	weapon.active = clampi(int(w.get("active", 0)), 0, weapon.profiles.size() - 1)
@@ -192,6 +199,9 @@ func apply(mission: Node, data: Dictionary) -> void:
 	if saved_bodies is Dictionary:
 		for body_name in saved_bodies:
 			level.coordinator.bodies[String(body_name)] = unvec(saved_bodies[body_name])
+	var level_state = data.get("level_state", {})
+	if level.has_method("restore_state") and level_state is Dictionary:
+		level.restore_state(level_state)
 	level.restore_triggers()
 	mission.update_hud()
 	loaded.emit(String(data.get("slot", "")))
