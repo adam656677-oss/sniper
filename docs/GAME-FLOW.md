@@ -181,7 +181,7 @@ stateDiagram-v2
     Dead --> [*]
 ```
 
-Enemy perception combines sight, distance, occlusion, stance/light exposure and hearing. Gunshots, footsteps and distractions are stimuli. Each enemy changes its own state; the alert coordinator shares last-known player information, changes the overall alert level and can trigger reinforcements. Body discovery is another world stimulus. The finished game still needs authored animations, varied characters, convincing hit reactions and ragdoll/death presentation.
+Enemy perception combines sight, distance, occlusion, stance/light exposure and hearing. Gunshots, footsteps and distractions are stimuli. Each enemy changes its own state; the alert coordinator shares last-known player information, changes the overall alert level and can trigger reinforcements. Body discovery is another world stimulus. Two further types reuse the same `Enemy` and `Perception` with their own phases: a counter-sniper with a long, narrow scope that telegraphs each shot with a glint (scanning, acquiring, aim hold, shot, relocation), and a deaf recon drone whose downward sensor feeds contacts to the coordinator and whose loss raises suspicion; see [enemy-types.md](enemy-types.md). The finished game still needs authored animations, varied characters, convincing hit reactions and ragdoll/death presentation.
 
 ## 5. Mission lifecycle and objective rules
 
@@ -247,7 +247,7 @@ The automated Windows runtime smoke test is not a substitute for a human playtes
 | Mission coordinator | `mission.gd`, `main.tscn`, `kestrel_mission.tscn`, `compound_mission.tscn` |
 | Player | `scenes/player/player.tscn`, `scenes/player/player.gd`, `scenes/player/stealth_kit.gd` |
 | Weapons and scope | `scenes/weapons/`, `ballistics.gd`, `scope_overlay.gd` |
-| Enemies | `scenes/enemies/enemy.gd`, `perception.gd`, `alert_coordinator.gd`, `enemy_visual.gd` |
+| Enemies | `scenes/enemies/enemy.gd`, `perception.gd`, `alert_coordinator.gd`, `enemy_visual.gd`, `counter_sniper.gd`, `drone.gd`; test arena `scenes/levels/enemy_arena.tscn` |
 | Levels and atmosphere | `scenes/levels/` |
 | Objectives | `scenes/missions/mission_log.gd`, `trigger_zone.gd` |
 | Feedback and takedowns | `scenes/fx/shot_feedback.gd`, `scenes/killcam.gd`, `scenes/takedown_controller.gd` |

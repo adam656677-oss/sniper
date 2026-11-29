@@ -30,7 +30,7 @@ Planning and status live in `docs/`:
 | `scenes/levels/shooting_range.tscn` | The 1000 m plate range |
 | `scenes/levels/challenge_range.gd`, `scenes/challenges/` | Long-shot challenges on the range: the catalog with rules and score formula, and one scene per challenge |
 | `scenes/targets/` | `TargetDummy` with hit zones, `SteelPlate` range target, shared hit-zone helpers |
-| `scenes/enemies/` | `Enemy` state machine, `Perception`, `AlertCoordinator` |
+| `scenes/enemies/` | `Enemy` state machine, `Perception`, `AlertCoordinator`; the counter-sniper and recon drone types (`docs/enemy-types.md`) |
 | `scenes/missions/` | `MissionLog` objectives and `TriggerZone` |
 | `scenes/weapons/aim_sway.gd` | Breath-hold and sway model |
 | `scenes/player/stealth_kit.gd` | Binoculars, tagging, footstep noise, stones |
