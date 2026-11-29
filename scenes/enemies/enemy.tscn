@@ -1,8 +1,9 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/enemies/perception.gd" id="2"]
 [ext_resource type="Script" path="res://scenes/enemies/enemy_visual.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_animation_polish.gd" id="4"]
 
 [sub_resource type="BoxShape3D" id="head_shape"]
 size = Vector3(0.3, 0.3, 0.3)
@@ -64,3 +65,6 @@ target_desired_distance = 1.0
 
 [node name="VisualRig" type="Node3D" parent="."]
 script = ExtResource("3")
+
+[node name="AnimationPolish" type="Node" parent="VisualRig"]
+script = ExtResource("4")
