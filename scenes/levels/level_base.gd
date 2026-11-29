@@ -147,6 +147,24 @@ func spawn_reinforcements(_position: Vector3) -> void:
 func report_noise(position: Vector3, radius: float, loudness: float = 1.0) -> void:
 	coordinator.report_noise(position, radius * hearing_factor(), null, loudness)
 
+# Where one of the player's rounds struck. Hostiles that react to near misses
+# (the counter-sniper relocates) implement on_near_miss; guards ignore it.
+func report_impact(position: Vector3, _body: Node3D = null) -> void:
+	for enemy in enemies.duplicate():
+		if is_instance_valid(enemy) and enemy.has_method("on_near_miss"):
+			enemy.on_near_miss(position)
+
+# Text cues for hostiles telegraphing at the player (a counter-sniper's glint, a
+# drone nearby), shown on the HUD beside the visual and audible cues.
+func threat_cues() -> Array[String]:
+	var cues: Array[String] = []
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.has_method("threat_cue"):
+			var cue: String = enemy.threat_cue()
+			if not cue.is_empty() and cue not in cues:
+				cues.append(cue)
+	return cues
+
 # One flat navigation polygon at ground level. Enough for the prototype arenas;
 # baked meshes replace this with the terrain work.
 func build_flat_navmesh(center: Vector3, size: Vector2) -> NavigationRegion3D:

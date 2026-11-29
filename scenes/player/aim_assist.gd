@@ -67,6 +67,8 @@ static func look_scale(origin: Vector3, forward: Vector3, hostiles: Array, stren
 			continue
 		if hostile.has_method("is_alive") and not hostile.is_alive():
 			continue
+		if not hostile.is_visible_in_tree(): # a counter-sniper out of sight between nests
+			continue
 		var weight := falloff(miss_distance(origin, forward, hostile.global_position))
 		if weight > best and in_sight(space, origin, hostile, exclude):
 			best = weight

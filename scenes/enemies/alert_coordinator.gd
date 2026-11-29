@@ -62,6 +62,14 @@ func report_noise(position: Vector3, radius: float, source: Node = null, loudnes
 			var heard := 1.0 if distance <= radius * 0.25 else 0.5
 			enemy.on_noise(position, minf(heard, loudness))
 
+# A sensor such as a recon drone went down: its feed cuts out. The mission turns
+# suspicious and hostiles in sharing range investigate where it fell, as they
+# would a distant shot (loudness 0.5). A guard who then finds the wreck escalates
+# to alert through the body discovery path.
+func report_sensor_lost(position: Vector3, source: Node = null) -> void:
+	escalate(Level.SUSPICIOUS)
+	report_noise(position, SHARE_RADIUS, source, 0.5)
+
 func report_body(body_name: String, position: Vector3) -> void:
 	bodies[body_name] = position
 
